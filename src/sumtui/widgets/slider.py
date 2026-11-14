@@ -33,7 +33,7 @@ class Slider(Widget):
 
     def __init__(self, minimum=0.0, maximum=1.0, value=0.0, orientation="horizontal",
                  step=None, on_change=None, label="", width=None, show_value=True,
-                 value_format=None, theme=None):
+                 value_format=None, theme=None, atstart="━", actual="◆", toend="─"):
         super().__init__(theme=theme);
         self.minimum = float(minimum);
         self.maximum = float(maximum);
@@ -46,6 +46,9 @@ class Slider(Widget):
         self.width = None if width is None else max(8, int(width));
         self.show_value = bool(show_value);
         self.value_format = value_format;
+        self.atstart = atstart;
+        self.actual = actual;
+        self.toend = toend;
         self.value = self.clamp_value(value);
 
     @property
@@ -137,11 +140,11 @@ class Slider(Widget):
         text.append("[", style=self.theme.style("input_border"));
         for index in range(bar_width):
             if index == handle_index:
-                text.append("◆", style=self.theme.style("slider_handle_focus" if self.focused else "slider_handle"));
+                text.append(self.actual, style=self.theme.style("slider_handle_focus" if self.focused else "slider_handle"));
             elif index < handle_index:
-                text.append("━", style=self.theme.style("slider_fill"));
+                text.append(self.atstart, style=self.theme.style("slider_fill"));
             else:
-                text.append("─", style=self.theme.style("slider_empty"));
+                text.append(self.toend, style=self.theme.style("slider_empty"));
         text.append("]", style=self.theme.style("input_border"));
         if suffix:
             suffix_style = self.theme.style("control_focus") if self.focused else self.theme.style("text");
