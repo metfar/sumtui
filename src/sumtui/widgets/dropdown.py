@@ -65,7 +65,7 @@ class _OptionList(ListView):
 class ComboBox(Widget):
     focusable=True;
     def __init__(self, options=(), value=None, on_change=None, width=None, theme=None,
-                 app=None, rows=8, mode="selection", validator=None):
+                 app=None, rows=8, mode="selection", validator=None, texts=None):
         super().__init__(theme=theme);
         self.model=ComboModel(options,value=value,mode=mode,validator=validator);
         self.on_change=on_change;
@@ -73,6 +73,7 @@ class ComboBox(Widget):
         self.app=app;
         self.rows=max(2,int(rows));
         self.invalid_message="";
+        self.texts = dict(texts or {});
 
     @property
     def value(self): return self.model.value;
@@ -104,7 +105,7 @@ class ComboBox(Widget):
         if self.app is None: return False;
         entries=list(self.model.entries);
         rows=[(item.label,item.value if item.selectable else None) for item in entries];
-        listing=_OptionList(rows,title="Opciones",on_activate=lambda value,_row: choose(value));
+        listing=_OptionList(rows,title=self.texts.get("title", "Options"),on_activate=lambda value,_row: choose(value));
         def filter_options(query):
             filtered=self.model.candidates(query);
             listing.clear();
@@ -113,7 +114,7 @@ class ComboBox(Widget):
             first=next((index for index,row in enumerate(listing.rows) if row.value is not None),None);
             if first is not None: listing.select(first);
             return True;
-        search=TextInput(value="",placeholder="Escribir para buscar...",width=max(20,self.width-8),on_change=filter_options);
+        search=TextInput(value="",placeholder=self.texts.get("placeholder", "Type to search..."),width=max(20,self.width-8),on_change=filter_options);
         index=next((i for i,item in enumerate(entries) if item.selectable and item.value==self.value),0);
         listing.select(index);
         def dismiss():
@@ -130,9 +131,9 @@ class ComboBox(Widget):
                 self.invalid_message=str(exc);
                 return False;
             return dismiss();
-        buttons=HBox(Button("Aceptar",on_press=choose,default=True),Button("Cancelar",on_press=dismiss),ratios=[1,1]);
-        popup=Dialog(VBox(Label("Seleccioná con Enter o buscá con Tab:"),search,listing,buttons,
-                          sizes=[1,1,None,1]),title="Opciones",width=max(32,self.width+8),
+        buttons=HBox(Button(self.texts.get("accept", "Select"),on_press=choose,default=True),Button(self.texts.get("cancel", "Cancel"),on_press=dismiss),ratios=[1,1]);
+        popup=Dialog(VBox(Label(self.texts.get("help", "Search or select an option:")),search,listing,buttons,
+                          sizes=[1,1,None,1]),title=self.texts.get("title", "Options"),width=max(32,self.width+8),
                      height=max(11,min(self.rows+8,26)),on_cancel=dismiss,shadow=True);
         self.app.push_modal(popup);
         self.app.focus.set(listing);
