@@ -1,4 +1,4 @@
-# SUM CLI migration — sumtui 0.8.0a33
+# SUM CLI migration — sumtui 0.8.0a34
 
 The command-line entry points in this local development snapshot adopt the
 `sumui.cli.SumArgumentParser` contract where appropriate, retaining historical

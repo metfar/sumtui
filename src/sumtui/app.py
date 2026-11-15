@@ -32,6 +32,7 @@ from .events import Key, KeyEvent, MouseEvent, ResizeEvent, normalize_key_spec;
 from .theme import DEFAULT_THEME, make_theme;
 from .overlay import ModalOverlay;
 from sumui import normalize_backend_name;
+from sumui.theme_preferences import preferred_theme;
 
 
 class FocusManager:
@@ -112,7 +113,7 @@ class FocusManager:
 class Application:
     def __init__(self, title="sumTUI", root=None, theme=None, console=None, capture_control_keys=False, mouse=False):
         self.title = str(title);
-        self.theme = make_theme(theme) if isinstance(theme, str) else (theme or DEFAULT_THEME);
+        self.theme = make_theme(theme) if isinstance(theme, str) else (theme or make_theme(preferred_theme(self.title)));
         self.console = console or Console();
         self.root = None;
         self.focus = FocusManager();
