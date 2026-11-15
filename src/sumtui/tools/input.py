@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 import re;
 import shlex;
 import sys;
@@ -59,7 +60,7 @@ def _parse_timeout(value, default=""):
 
 
 def _parser():
-    parser = argparse.ArgumentParser(
+    parser = SumArgumentParser(
         prog="suminput",
         description="Read one terminal value through sumTUI while reserving stdout for the result",
     );

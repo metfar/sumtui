@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 import sys;
 from pathlib import Path;
 
@@ -467,7 +468,7 @@ def _print_record(record, as_json=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="sumtheme", description="Manage, import, export and edit sumTUI themes");
+    parser = SumArgumentParser(prog="sumtheme", description="Manage, import, export and edit sumTUI themes");
     parser.add_argument("--theme", default=None, help="theme to preview initially");
     action = parser.add_mutually_exclusive_group();
     action.add_argument("--gui", action="store_true", help="open the graphical SUM theme manager");

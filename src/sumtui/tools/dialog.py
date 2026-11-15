@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 import json;
 from pathlib import Path;
 import re;
@@ -216,7 +217,7 @@ def _write_form_result(values, specs, output, separator):
 
 
 def _parser():
-    parser = argparse.ArgumentParser(
+    parser = SumArgumentParser(
         prog="sumdialog",
         description="Console dialog helper built on sumTUI; stdout is reserved for returned values",
     );

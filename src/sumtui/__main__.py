@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 import sys;
 
 from rich.console import Console;
@@ -101,7 +102,7 @@ def self_test():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="sumtui", description="sumTUI - a tiny portable retro-flavored TUI toolkit");
+    parser = SumArgumentParser(prog="sumtui", description="sumTUI - a tiny portable retro-flavored TUI toolkit");
     parser.add_argument("--version", action="store_true", help="show version and exit");
     parser.add_argument("--themes", action="store_true", help="list built-in themes and exit");
     parser.add_argument("--self-test", action="store_true", help="run non-interactive self-test and exit");

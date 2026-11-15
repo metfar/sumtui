@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 from pathlib import Path;
 import sys;
 
@@ -59,7 +60,7 @@ def install_compat_aliases(directory=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog=Path(sys.argv[0]).name, description="sumTUI line-ending inspector/converter");
+    parser = SumArgumentParser(prog=Path(sys.argv[0]).name, description="sumTUI line-ending inspector/converter");
     parser.add_argument("files", nargs="*", help="text files to inspect or convert");
     parser.add_argument("--to", choices=["lf", "crlf", "cr"], help="target line ending");
     parser.add_argument("--check", action="store_true", help="inspect encoding and line endings without modifying");

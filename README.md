@@ -1,4 +1,4 @@
-# sumTUI 0.8.0a32
+# sumTUI 0.8.0a33
 
 A tiny, portable, retro-flavoured TUI toolkit for Python, built on Rich rendering with a small cross-platform input layer.
 

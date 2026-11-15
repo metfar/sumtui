@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 import json;
 import os;
 from pathlib import Path;
@@ -2111,7 +2112,7 @@ def install_edit_alias(directory=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="sumedit", description="Lightweight plain-text editor built with the Sum UI application model");
+    parser = SumArgumentParser(prog="sumedit", description="Lightweight plain-text editor built with the Sum UI application model");
     parser.add_argument("file", nargs="*", help="text files to edit");
     parser.add_argument("--theme", default=None, help="Sum theme (overrides saved editor configuration)");
     parser.add_argument("--force", action="store_true", help="open binary-looking files as text");

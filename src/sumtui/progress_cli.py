@@ -23,6 +23,7 @@
 #import warnings;
 #warnings.filterwarnings("ignore", category=UserWarning);
 import argparse;
+from sumui.cli import SumArgumentParser;
 import re;
 import sys;
 
@@ -84,7 +85,7 @@ def pipe_mode(total, label="Pipe", width=60, chunk_size=1024 * 1024):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(
+    parser = SumArgumentParser(
         prog="sumprogress",
         description="sumTUI progress helper: percentage stream or pv-like byte passthrough",
     );
