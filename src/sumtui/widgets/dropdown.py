@@ -65,9 +65,9 @@ class _OptionList(ListView):
 class ComboBox(Widget):
     focusable=True;
     def __init__(self, options=(), value=None, on_change=None, width=None, theme=None,
-                 app=None, rows=8, mode="selection", validator=None, texts=None):
+                 app=None, rows=8, mode="selection", validator=None, texts=None, **model_options):
         super().__init__(theme=theme);
-        self.model=ComboModel(options,value=value,mode=mode,validator=validator);
+        self.model=ComboModel(options,value=value,mode=mode,validator=validator, **model_options);
         self.on_change=on_change;
         self.width=max(8,int(width or 38));
         self.app=app;
@@ -106,15 +106,17 @@ class ComboBox(Widget):
         entries=list(self.model.entries);
         rows=[(item.label,item.value if item.selectable else None) for item in entries];
         listing=_OptionList(rows,title=self.texts.get("title", "Options"),on_activate=lambda value,_row: choose(value));
+        status=Label(self.texts.get("help", "Search or select an option:"));
         def filter_options(query):
-            filtered=self.model.candidates(query);
+            filtered=self.model.popup_entries(query, self.texts.get("add", "+ Add {}"));
             listing.clear();
             for item in filtered:
-                listing.add_item(item.label,item.value if item.selectable else None);
+                listing.add_row([item.label], value=item if item.kind == "add" else (item.value if item.selectable else None));
             first=next((index for index,row in enumerate(listing.rows) if row.value is not None),None);
             if first is not None: listing.select(first);
+            status.text=self.texts.get("help", "Search or select an option:") if filtered or not query else self.texts.get("invalid", "No matching or valid option");
             return True;
-        search=TextInput(value="",placeholder=self.texts.get("placeholder", "Type to search..."),width=max(20,self.width-8),on_change=filter_options);
+        search=TextInput(value=str(self.value or "") if self.model.explicit_add else "",clear_on_first_edit=self.model.explicit_add,placeholder=self.texts.get("placeholder", "Type to search..."),width=max(20,self.width-8),on_change=filter_options);
         index=next((i for i,item in enumerate(entries) if item.selectable and item.value==self.value),0);
         listing.select(index);
         def dismiss():
@@ -123,20 +125,27 @@ class ComboBox(Widget):
             return True;
         def choose(value=None):
             if value is None: value=listing.current_value;
-            if value is None and self.model.mode in ("editable","extensible") and search.value.strip():
+            if value is None and self.model.mode in ("editable","extensible") and search.value.strip() and not self.model.explicit_add:
                 value=search.value.strip();
             if value is None: return False;
-            try: self.set_value(value);
-            except (TypeError,ValueError) as exc:
+            try:
+                if getattr(value, "kind", None) == "add":
+                    value=self.model.add(value.value);
+                    if self.on_change is not None: self.on_change(value);
+                else: self.set_value(value);
+            except (TypeError,ValueError,OSError) as exc:
                 self.invalid_message=str(exc);
+                status.text=self.invalid_message;
                 return False;
             return dismiss();
+        if self.model.explicit_add:
+            search.on_submit=lambda unused: choose();
         buttons=HBox(Button(self.texts.get("accept", "Select"),on_press=choose,default=True),Button(self.texts.get("cancel", "Cancel"),on_press=dismiss),ratios=[1,1]);
-        popup=Dialog(VBox(Label(self.texts.get("help", "Search or select an option:")),search,listing,buttons,
+        popup=Dialog(VBox(status,search,listing,buttons,
                           sizes=[1,1,None,1]),title=self.texts.get("title", "Options"),width=max(32,self.width+8),
                      height=max(11,min(self.rows+8,26)),on_cancel=dismiss,shadow=True);
         self.app.push_modal(popup);
-        self.app.focus.set(listing);
+        self.app.focus.set(search if self.model.explicit_add else listing);
         return True;
 
     def handle_event(self,event):
